@@ -48,7 +48,7 @@ const mocks = {
       return 'explanation'
     },
   },
-  '../../../lib/npm.js': require('../../../lib/npm.js'),
+  // XXX ???
   get '../../../lib/utils/is-windows.js' () {
     return process.platform === 'win32'
   },
@@ -110,7 +110,7 @@ t.test('just simple messages', t => {
       file,
       stack,
     })
-    t.matchSnapshot(errorMessage(er))
+    t.matchSnapshot(errorMessage(er, npm))
   })
 })
 
@@ -128,7 +128,7 @@ t.test('replace message/stack sensistive info', t => {
     file,
     stack,
   })
-  t.matchSnapshot(errorMessage(er))
+  t.matchSnapshot(errorMessage(er, npm))
   t.end()
 })
 
@@ -148,7 +148,7 @@ t.test('bad engine with config loaded', t => {
     file,
     stack,
   })
-  t.matchSnapshot(errorMessage(er))
+  t.matchSnapshot(errorMessage(er, npm))
   t.end()
 })
 
@@ -162,7 +162,7 @@ t.test('enoent without a file', t => {
     pkgid,
     stack,
   })
-  t.matchSnapshot(errorMessage(er))
+  t.matchSnapshot(errorMessage(er, npm))
   t.end()
 })
 
@@ -179,20 +179,20 @@ t.test('enolock without a command', t => {
     file,
     stack,
   })
-  t.matchSnapshot(errorMessage(er))
+  t.matchSnapshot(errorMessage(er, npm))
   t.end()
 })
 
 t.test('default message', t => {
-  t.matchSnapshot(errorMessage(new Error('error object')))
-  t.matchSnapshot(errorMessage('error string'))
+  t.matchSnapshot(errorMessage(new Error('error object'), npm))
+  t.matchSnapshot(errorMessage('error string'), npm)
   t.matchSnapshot(errorMessage(Object.assign(new Error('cmd err'), {
     cmd: 'some command',
     signal: 'SIGYOLO',
     args: ['a', 'r', 'g', 's'],
     stdout: 'stdout',
     stderr: 'stderr',
-  })))
+  }), npm))
   t.end()
 })
 
@@ -213,7 +213,7 @@ t.test('eacces/eperm', t => {
       stack: 'dummy stack trace',
     })
     verboseLogs.length = 0
-    t.matchSnapshot(errorMessage(er))
+    t.matchSnapshot(errorMessage(er, npm))
     t.matchSnapshot(verboseLogs)
     t.end()
     verboseLogs.length = 0
@@ -288,7 +288,7 @@ t.test('json parse', t => {
     t.matchSnapshot(errorMessage(Object.assign(new Error('conflicted'), {
       code: 'EJSONPARSE',
       file: resolve(dir, 'package.json'),
-    })))
+    }), npm))
     t.end()
   })
 
@@ -310,7 +310,7 @@ t.test('json parse', t => {
     t.matchSnapshot(errorMessage(Object.assign(new Error('not json'), {
       code: 'EJSONPARSE',
       file: resolve(dir, 'package.json'),
-    })))
+    }), npm))
     t.end()
   })
 
@@ -326,7 +326,7 @@ t.test('json parse', t => {
     t.matchSnapshot(errorMessage(Object.assign(new Error('not json'), {
       code: 'EJSONPARSE',
       file: `${dir}/blerg.json`,
-    })))
+    }), npm))
     t.end()
   })
 
@@ -337,21 +337,21 @@ t.test('eotp/e401', t => {
   t.test('401, no auth headers', t => {
     t.matchSnapshot(errorMessage(Object.assign(new Error('nope'), {
       code: 'E401',
-    })))
+    }), npm))
     t.end()
   })
 
   t.test('401, no message', t => {
     t.matchSnapshot(errorMessage({
       code: 'E401',
-    }))
+    }, npm))
     t.end()
   })
 
   t.test('one-time pass challenge code', t => {
     t.matchSnapshot(errorMessage(Object.assign(new Error('nope'), {
       code: 'EOTP',
-    })))
+    }), npm))
     t.end()
   })
 
@@ -359,7 +359,7 @@ t.test('eotp/e401', t => {
     const message = 'one-time pass'
     t.matchSnapshot(errorMessage(Object.assign(new Error(message), {
       code: 'E401',
-    })))
+    }), npm))
     t.end()
   })
 
@@ -379,7 +379,7 @@ t.test('eotp/e401', t => {
           },
           code: 'E401',
         })
-        t.matchSnapshot(errorMessage(er))
+        t.matchSnapshot(errorMessage(er, npm))
         t.end()
       })
     }
@@ -391,7 +391,7 @@ t.test('eotp/e401', t => {
 t.test('404', t => {
   t.test('no package id', t => {
     const er = Object.assign(new Error('404 not found'), { code: 'E404' })
-    t.matchSnapshot(errorMessage(er))
+    t.matchSnapshot(errorMessage(er, npm))
     t.end()
   })
   t.test('you should publish it', t => {
@@ -399,7 +399,7 @@ t.test('404', t => {
       pkgid: 'yolo',
       code: 'E404',
     })
-    t.matchSnapshot(errorMessage(er))
+    t.matchSnapshot(errorMessage(er, npm))
     t.end()
   })
   t.test('name with warning', t => {
@@ -407,7 +407,7 @@ t.test('404', t => {
       pkgid: new Array(215).fill('x').join(''),
       code: 'E404',
     })
-    t.matchSnapshot(errorMessage(er))
+    t.matchSnapshot(errorMessage(er, npm))
     t.end()
   })
   t.test('name with error', t => {
@@ -415,7 +415,7 @@ t.test('404', t => {
       pkgid: 'node_modules',
       code: 'E404',
     })
-    t.matchSnapshot(errorMessage(er))
+    t.matchSnapshot(errorMessage(er, npm))
     t.end()
   })
   t.end()
@@ -435,7 +435,7 @@ t.test('bad platform', t => {
       },
       code: 'EBADPLATFORM',
     })
-    t.matchSnapshot(errorMessage(er))
+    t.matchSnapshot(errorMessage(er, npm))
     t.end()
   })
   t.test('array os/arch', t => {
@@ -451,7 +451,7 @@ t.test('bad platform', t => {
       },
       code: 'EBADPLATFORM',
     })
-    t.matchSnapshot(errorMessage(er))
+    t.matchSnapshot(errorMessage(er, npm))
     t.end()
   })
 
@@ -462,7 +462,7 @@ t.test('explain ERESOLVE errors', t => {
   const er = Object.assign(new Error('could not resolve'), {
     code: 'ERESOLVE',
   })
-  t.matchSnapshot(errorMessage(er))
-  t.strictSame(EXPLAIN_CALLED, [[er]])
+  t.matchSnapshot(errorMessage(er, npm))
+  t.strictSame(EXPLAIN_CALLED, [[er, undefined, '/some/cache/dir/eresolve-report.txt']])
   t.end()
 })
