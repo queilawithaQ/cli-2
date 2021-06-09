@@ -1,4 +1,5 @@
 const t = require('tap')
+const path = require('path')
 
 // make a bunch of stuff consistent for snapshots
 
@@ -463,6 +464,10 @@ t.test('explain ERESOLVE errors', t => {
     code: 'ERESOLVE',
   })
   t.matchSnapshot(errorMessage(er, npm))
-  t.strictSame(EXPLAIN_CALLED, [[er, undefined, '/some/cache/dir/eresolve-report.txt']])
+  t.match(EXPLAIN_CALLED, [[
+    er,
+    undefined,
+    path.resolve(npm.cache, 'eresolve-report.txt'),
+  ]])
   t.end()
 })
