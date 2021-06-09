@@ -109,6 +109,7 @@ process = Object.assign(
 // in order for tap to exit properly
 t.teardown(() => {
   process = _process
+  npmlog.record.length = 0
 })
 
 const mocks = {
@@ -157,6 +158,9 @@ t.test('default exit code', (t) => {
 t.test('handles unknown error', (t) => {
   t.plan(2)
 
+  const _toISOString = Date.prototype.toISOString
+  Date.prototype.toISOString = () => 'expecteddate'
+
   const sync = writeFileAtomic.sync
   writeFileAtomic.sync = (filename, content) => {
     t.equal(
@@ -174,6 +178,7 @@ t.test('handles unknown error', (t) => {
 
   t.teardown(() => {
     writeFileAtomic.sync = sync
+    Date.prototype.toISOString = _toISOString
   })
   t.end()
 })
